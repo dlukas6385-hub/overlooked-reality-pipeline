@@ -1,5 +1,6 @@
 import argparse
 import json
+import re
 import subprocess
 import urllib.request
 from pathlib import Path
@@ -31,12 +32,37 @@ def get_duration(path: Path) -> float:
     return float(out)
 
 
+def normalize_narration(text: str) -> str:
+    """Rewrite years, times, and dates so Piper TTS pronounces them naturally."""
+    replacements = [
+        (r"\b3:00\s*AM\b", "three in the morning"),
+        (r"\b8:00\s*AM\b", "eight a.m."),
+        (r"\bDecember\s+26\b", "December twenty-sixth"),
+        (r"\bDec\s+25\b", "December twenty-fifth"),
+    ]
+    for pattern, repl in replacements:
+        text = re.sub(pattern, repl, text, flags=re.IGNORECASE)
+
+    # Convert 4-digit historical years (e.g., 1776 -> 17 76)
+    def _speak_year(m):
+        y = int(m.group(0))
+        if 1000 <= y <= 2099 and y % 100 != 0:
+            return f"{y // 100} {y % 100}"
+        return m.group(0)
+
+    text = re.sub(r"\b(1[0-9]{3}|20[0-9]{2})\b", _speak_year, text)
+    # Soften em-dashes and ellipses into short breath pauses
+    text = text.replace("—", ", ")
+    return text
+
+
 def synth_tts(text: str, out_wav: Path, model_path: str):
+    spoken = normalize_narration(text)
     proc = subprocess.Popen(
         ["piper", "--model", model_path, "--output_file", str(out_wav)],
         stdin=subprocess.PIPE
     )
-    proc.communicate(input=text.encode("utf-8"))
+    proc.communicate(input=spoken.encode("utf-8"))
     if proc.returncode != 0:
         raise RuntimeError(f"Piper TTS failed for {out_wav}")
 
