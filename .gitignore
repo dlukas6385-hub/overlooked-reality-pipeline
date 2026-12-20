@@ -1,0 +1,9 @@
+build_tmp/
+media/
+renders/
+music/
+*.mp4
+*.mp3
+*.wav
+*.onnx
+*.onnx.json
