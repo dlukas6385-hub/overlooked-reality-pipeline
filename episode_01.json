@@ -7,20 +7,24 @@
   "fps": 30,
   "music_track": "drive://Music/tense_winter_strings.mp3",
   "audio_mix": {
-    "voice_volume_db": -3,
+    "voice_volume_db": 0,
     "music_duck_db": -22,
-    "music_swell_db": -10
+    "music_swell_db": -11,
+    "wind_bed_db": -25
   },
   "shots": [
     {
       "id": 1,
       "speaker": "clerk",
+      "chapter_label": "MYTH VS. ARCHIVE",
       "source_type": "wikimedia_url",
       "url": "https://upload.wikimedia.org/wikipedia/commons/9/95/Washington_Crossing_the_Delaware_by_Emanuel_Leutze%2C_MMA-NYC%2C_1851.jpg",
       "grade": "warm_gold",
       "motion": "slow_zoom_in",
-      "caption_emphasis": ["painting", "sunrise"],
-      "narration": "Wait, calm river, golden sunrise, Washington standing right at the bow. That's how it happened, right?"
+      "pause_before": 0.0,
+      "pause_after": 0.55,
+      "caption": "Wait—calm river, bright sunrise, hero at the bow? Case closed, right?",
+      "spoken": "Wait, calm river, bright sunrise, hero at the bow? Case closed, right?"
     },
     {
       "id": 2,
@@ -29,86 +33,234 @@
       "url": "https://upload.wikimedia.org/wikipedia/commons/9/95/Washington_Crossing_the_Delaware_by_Emanuel_Leutze%2C_MMA-NYC%2C_1851.jpg",
       "grade": "chiaroscuro_night",
       "motion": "hard_punch_in",
-      "caption_emphasis": ["nothing like it"],
-      "narration": "Not even close. Pull the original ledger."
+      "impact": true,
+      "pause_before": 0.55,
+      "pause_after": 1.6,
+      "caption": "Not even close. Close the textbook.",
+      "spoken": "Not even close. Close the textbook."
     },
     {
       "id": 3,
       "speaker": "archivist",
+      "chapter_label": "DECEMBER 25, 1776",
       "source_type": "wikimedia_url",
       "url": "https://upload.wikimedia.org/wikipedia/commons/9/95/Washington_Crossing_the_Delaware_by_Emanuel_Leutze%2C_MMA-NYC%2C_1851.jpg",
       "grade": "chiaroscuro_blue",
       "motion": "slow_pan_left",
-      "caption_emphasis": ["pitch-black", "nor'easter"],
-      "narration": "It was the pitch-black night of Christmas, 1776. A brutal nor'easter was tearing across Pennsylvania, freezing rain and sleet everywhere."
+      "pause_before": 0.15,
+      "pause_after": 0.65,
+      "caption": "Pitch black. Christmas night, 1776. A brutal nor'easter.",
+      "spoken": "Pitch black. Christmas night, seventeen seventy-six. A brutal nor'easter."
     },
     {
       "id": 4,
       "speaker": "clerk",
       "source_type": "wikimedia_url",
-      "url": "https://upload.wikimedia.org/wikipedia/commons/1/14/Valley_Forge_March.jpg",
-      "grade": "chiaroscuro_night",
-      "motion": "slow_zoom_in",
-      "caption_emphasis": ["blood-stained rags", "six days"],
-      "narration": "And the troops were actually in shape for that? Six days from collapsing. Half of them had no coats, and some had blood-stained rags tied around their feet."
+      "url": "https://upload.wikimedia.org/wikipedia/commons/9/95/Washington_Crossing_the_Delaware_by_Emanuel_Leutze%2C_MMA-NYC%2C_1851.jpg",
+      "grade": "chiaroscuro_blue",
+      "motion": "slow_pan_right",
+      "pause_before": 0.0,
+      "pause_after": 0.55,
+      "caption": "Christmas night? Why not wait till morning?",
+      "spoken": "Christmas night? Why not wait till morning?"
     },
     {
       "id": 5,
       "speaker": "archivist",
       "source_type": "wikimedia_url",
-      "url": "https://upload.wikimedia.org/wikipedia/commons/4/41/Durham_boat_diagram.jpg",
-      "grade": "chiaroscuro_blue",
-      "motion": "slow_pan_right",
-      "caption_emphasis": ["Durham boats", "60-foot"],
-      "narration": "No rowboats either. Sixty-foot Durham iron barges, packed shoulder to shoulder in freezing slush."
+      "url": "https://upload.wikimedia.org/wikipedia/commons/1/14/Valley_Forge_March.jpg",
+      "grade": "chiaroscuro_night",
+      "motion": "slow_zoom_in",
+      "pause_before": 0.1,
+      "pause_after": 1.35,
+      "caption": "Six days left. After New Year's, his army vanished.",
+      "spoken": "Six days left. After New Year's, his army vanished."
     },
     {
       "id": 6,
       "speaker": "clerk",
-      "source_type": "manim",
-      "scene": "DelawareIceBlockadeMap",
-      "grade": "chiaroscuro_blue",
-      "caption_emphasis": ["BLOCKED", "three hours behind"],
-      "narration": "Whoa, two whole divisions never even made it across? Ice shut them out. Washington still hauled cannons over icy decks and fell three hours behind."
+      "source_type": "wikimedia_url",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/1/14/Valley_Forge_March.jpg",
+      "grade": "chiaroscuro_night",
+      "motion": "slow_pan_left",
+      "pause_before": 0.0,
+      "pause_after": 0.55,
+      "caption": "Wait—no coats? Were they even ready to march?",
+      "spoken": "Wait, no coats? Were they even ready to march?"
     },
     {
       "id": 7,
       "speaker": "archivist",
       "source_type": "wikimedia_url",
-      "url": "https://upload.wikimedia.org/wikipedia/commons/2/2d/Flintlock_mechanism.jpg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/1/14/Valley_Forge_March.jpg",
       "grade": "chiaroscuro_night",
       "motion": "slow_zoom_in",
-      "caption_emphasis": ["3:00 AM", "gunpowder"],
-      "narration": "By 3:00 AM on the New Jersey shore, surprise was dead and the rain had ruined their gunpowder."
+      "pause_before": 0.15,
+      "pause_after": 1.4,
+      "caption": "Some wore blood-stained rags on their feet. In freezing sleet.",
+      "spoken": "Some wore blood-stained rags on their feet. In freezing sleet."
     },
     {
       "id": 8,
       "speaker": "clerk",
-      "source_type": "manim",
-      "scene": "TrentonMarchMap",
-      "grade": "predawn_steel",
-      "caption_emphasis": ["USE THE BAYONET", "Nine miles"],
-      "narration": "So they called it off? No. Bayonets only. Nine miles in blinding sleet, and two men froze to death before the fight."
+      "source_type": "wikimedia_url",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/4/41/Durham_boat_diagram.jpg",
+      "grade": "chiaroscuro_blue",
+      "motion": "slow_pan_right",
+      "pause_before": 0.0,
+      "pause_after": 0.5,
+      "caption": "Hold on. Those tidy rowboats in the painting?",
+      "spoken": "Hold on. Those tidy rowboats in the painting?"
     },
     {
       "id": 9,
       "speaker": "archivist",
       "source_type": "wikimedia_url",
-      "url": "https://upload.wikimedia.org/wikipedia/commons/6/63/The_Capture_of_the_Hessians_at_Trenton%2C_December_26%2C_1776.jpg",
-      "grade": "predawn_steel",
-      "motion": "slow_zoom_in",
-      "caption_emphasis": ["90 minutes", "five wounded"],
-      "narration": "At 8:00 AM they hit Trenton. Ninety minutes later, nine hundred Hessians were captured and only five Americans were wounded."
+      "url": "https://upload.wikimedia.org/wikipedia/commons/4/41/Durham_boat_diagram.jpg",
+      "grade": "chiaroscuro_blue",
+      "motion": "hard_punch_in",
+      "impact": true,
+      "pause_before": 0.45,
+      "pause_after": 1.25,
+      "caption": "Myth. They packed onto 60-foot iron Durham barges.",
+      "spoken": "Myth. They packed onto sixty-foot iron Durham barges."
     },
     {
       "id": 10,
       "speaker": "clerk",
       "source_type": "wikimedia_url",
       "url": "https://upload.wikimedia.org/wikipedia/commons/9/95/Washington_Crossing_the_Delaware_by_Emanuel_Leutze%2C_MMA-NYC%2C_1851.jpg",
+      "grade": "chiaroscuro_blue",
+      "motion": "slow_pan_left",
+      "pause_before": 0.0,
+      "pause_after": 0.6,
+      "caption": "Standing in slush, dodging ice? How many got across?",
+      "spoken": "Standing in slush, dodging ice? How many got across?"
+    },
+    {
+      "id": 11,
+      "speaker": "archivist",
+      "chapter_label": "THE ICE LOCKDOWN",
+      "source_type": "manim",
+      "scene": "DelawareIceBlockadeMap",
+      "grade": "chiaroscuro_blue",
+      "impact": true,
+      "pause_before": 0.55,
+      "pause_after": 1.65,
+      "caption": "Not all of them. Two entire divisions? Blocked by ice.",
+      "spoken": "Not all of them. Two entire divisions? Blocked by ice."
+    },
+    {
+      "id": 12,
+      "speaker": "clerk",
+      "source_type": "wikimedia_url",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/9/95/Washington_Crossing_the_Delaware_by_Emanuel_Leutze%2C_MMA-NYC%2C_1851.jpg",
+      "grade": "chiaroscuro_night",
+      "motion": "slow_pan_right",
+      "pause_before": 0.0,
+      "pause_after": 0.55,
+      "caption": "So they left the cannons and kept moving?",
+      "spoken": "So they left the cannons and kept moving?"
+    },
+    {
+      "id": 13,
+      "speaker": "archivist",
+      "source_type": "wikimedia_url",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/9/95/Washington_Crossing_the_Delaware_by_Emanuel_Leutze%2C_MMA-NYC%2C_1851.jpg",
+      "grade": "chiaroscuro_night",
+      "motion": "slow_zoom_in",
+      "pause_before": 0.15,
+      "pause_after": 1.45,
+      "caption": "No. Washington hauled every horse and cannon. Three hours behind.",
+      "spoken": "No. Washington hauled every horse and cannon. Three hours behind."
+    },
+    {
+      "id": 14,
+      "speaker": "clerk",
+      "chapter_label": "3:00 AM — NEW JERSEY",
+      "source_type": "wikimedia_url",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/2/2d/Flintlock_mechanism.jpg",
+      "grade": "chiaroscuro_night",
+      "motion": "slow_pan_left",
+      "pause_before": 0.0,
+      "pause_after": 0.6,
+      "caption": "3:00 AM. Surprise gone. Surely they called it off.",
+      "spoken": "Three in the morning. Surprise gone. Surely they called it off."
+    },
+    {
+      "id": 15,
+      "speaker": "archivist",
+      "source_type": "wikimedia_url",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/2/2d/Flintlock_mechanism.jpg",
+      "grade": "chiaroscuro_night",
+      "motion": "hard_punch_in",
+      "impact": true,
+      "pause_before": 0.45,
+      "pause_after": 1.7,
+      "caption": "Worse. Rain soaked their gunpowder. Washington ordered bayonets only.",
+      "spoken": "Worse. Rain soaked their gunpowder. Washington ordered bayonets only."
+    },
+    {
+      "id": 16,
+      "speaker": "archivist",
+      "source_type": "manim",
+      "scene": "TrentonMarchMap",
+      "grade": "predawn_steel",
+      "impact": true,
+      "pause_before": 0.55,
+      "pause_after": 1.65,
+      "caption": "Nine miles through blinding sleet. Two men froze before fighting.",
+      "spoken": "Nine miles through blinding sleet. Two men froze before fighting."
+    },
+    {
+      "id": 17,
+      "speaker": "clerk",
+      "chapter_label": "TRENTON — 8:00 AM",
+      "source_type": "wikimedia_url",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/6/63/The_Capture_of_the_Hessians_at_Trenton%2C_December_26%2C_1776.jpg",
+      "grade": "predawn_steel",
+      "motion": "slow_pan_right",
+      "pause_before": 0.0,
+      "pause_after": 0.55,
+      "caption": "8:00 AM. Feared Hessians. With wet muskets?",
+      "spoken": "Eight in the morning. Feared Hessians. With wet muskets?"
+    },
+    {
+      "id": 18,
+      "speaker": "archivist",
+      "source_type": "wikimedia_url",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/6/63/The_Capture_of_the_Hessians_at_Trenton%2C_December_26%2C_1776.jpg",
+      "grade": "predawn_steel",
+      "motion": "hard_punch_in",
+      "impact": true,
+      "pause_before": 0.45,
+      "pause_after": 1.85,
+      "caption": "90 minutes. 900 captured. Just five Americans wounded.",
+      "spoken": "Ninety minutes. Nine hundred captured. Just five Americans wounded."
+    },
+    {
+      "id": 19,
+      "speaker": "clerk",
+      "source_type": "wikimedia_url",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/9/95/Washington_Crossing_the_Delaware_by_Emanuel_Leutze%2C_MMA-NYC%2C_1851.jpg",
+      "grade": "predawn_steel",
+      "motion": "slow_pan_left",
+      "pause_before": 0.0,
+      "pause_after": 0.65,
+      "caption": "That wasn't a textbook victory. That was a miracle.",
+      "spoken": "That wasn't a textbook victory. That was a miracle."
+    },
+    {
+      "id": 20,
+      "speaker": "archivist",
+      "source_type": "wikimedia_url",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/9/95/Washington_Crossing_the_Delaware_by_Emanuel_Leutze%2C_MMA-NYC%2C_1851.jpg",
       "grade": "predawn_steel",
       "motion": "slow_zoom_out",
-      "caption_emphasis": ["desperate gamble"],
-      "narration": "That wasn't a tidy textbook moment. That was a frostbitten gamble."
+      "pause_before": 0.25,
+      "pause_after": 2.2,
+      "caption": "Not a miracle. A gamble, by men who refused to quit.",
+      "spoken": "Not a miracle. A gamble, by men who refused to quit."
     }
   ]
 }
