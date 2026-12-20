@@ -39,21 +39,17 @@ jobs:
           curl -L -o en_US-lessac-medium.onnx.json \
             https://huggingface.co/rhasspy/piper-voices/resolve/main/en/en_US/lessac/medium/en_US-lessac-medium.onnx.json
 
-      - name: Configure rclone for Google Drive
-        if: env.RCLONE_CONF != ''
+      - name: Configure rclone and pull music (optional)
         env:
           RCLONE_CONF: ${{ secrets.RCLONE_CONF }}
         run: |
-          mkdir -p ~/.config/rclone
-          echo "$RCLONE_CONF" | base64 -d > ~/.config/rclone/rclone.conf
-
-      - name: Pull music track from Google Drive
-        if: env.RCLONE_CONF != ''
-        env:
-          RCLONE_CONF: ${{ secrets.RCLONE_CONF }}
-        run: |
-          mkdir -p music
-          rclone copy gdrive:OverlookedReality/Music music/
+          if [ -n "$RCLONE_CONF" ]; then
+            mkdir -p ~/.config/rclone music
+            echo "$RCLONE_CONF" | base64 -d > ~/.config/rclone/rclone.conf
+            rclone copy gdrive:OverlookedReality/Music music/
+          else
+            echo "RCLONE_CONF not set; skipping Google Drive pull."
+          fi
 
       - name: Render episode
         run: |
@@ -63,12 +59,15 @@ jobs:
             python build_episode.py --manifest "${{ inputs.manifest }}"
           fi
 
-      - name: Push final.mp4 to Google Drive
-        if: env.RCLONE_CONF != ''
+      - name: Push final.mp4 to Google Drive (optional)
         env:
           RCLONE_CONF: ${{ secrets.RCLONE_CONF }}
         run: |
-          rclone copy renders/ gdrive:OverlookedReality/Renders/
+          if [ -n "$RCLONE_CONF" ]; then
+            rclone copy renders/ gdrive:OverlookedReality/Renders/
+          else
+            echo "RCLONE_CONF not set; skipping Google Drive push."
+          fi
 
       - name: Upload GitHub Artifact backup
         uses: actions/upload-artifact@v4
