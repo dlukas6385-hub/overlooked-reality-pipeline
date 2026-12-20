@@ -11,6 +11,9 @@ AUDIO_DIR = WORKDIR / "audio"
 CLIPS_DIR = WORKDIR / "clips"
 OUT_DIR = Path("renders")
 
+FPS = 30
+LETTERBOX_RATIO = 0.11  # ~2.39:1 cinemascope bars
+
 COLOR_GRADES = {
     "warm_gold": "eq=contrast=1.08:saturation=1.18:brightness=0.02,colorbalance=rs=.08:gs=.04:bs=-.06",
     "chiaroscuro_night": "eq=contrast=1.35:saturation=0.55:brightness=-0.12,colorbalance=rs=-.05:gs=-.02:bs=.08",
@@ -43,34 +46,73 @@ def normalize_narration(text: str) -> str:
         (r"\b8:00\s*AM\b", "eight a.m."),
         (r"\bDecember\s+26\b", "December twenty-sixth"),
         (r"\bDec\s+25\b", "December twenty-fifth"),
+        (r"\b60-foot\b", "sixty-foot"),
     ]
     for pattern, repl in replacements:
         text = re.sub(pattern, repl, text, flags=re.IGNORECASE)
 
     def _speak_year(m):
         y = int(m.group(0))
-        if 1000 <= y <= 2099 and y % 100 != 0:
+        if 1000 <= y <= 2099 and y % 100 >= 10:
             return f"{y // 100} {y % 100}"
         return m.group(0)
 
     text = re.sub(r"\b(1[0-9]{3}|20[0-9]{2})\b", _speak_year, text)
-    text = text.replace("—", ", ")
-    return text
+    return text.replace("—", ", ")
 
 
-def synth_tts(text: str, out_wav: Path, model_path: str, speaker: str = "archivist", speaker_id: int | None = None):
-    # Optional pre-recorded/expressive stem override from Google Drive/repo
-    override = Path("audio_overrides") / out_wav.name
-    if override.exists() and override.stat().st_size > 1000:
-        out_wav.write_bytes(override.read_bytes())
+def ensure_boom_wav() -> Path:
+    boom_path = AUDIO_DIR / "sfx_boom.wav"
+    if not boom_path.exists():
+        run([
+            "ffmpeg", "-y", "-f", "lavfi", "-i", "sine=frequency=58:duration=0.55",
+            "-af", "afade=t=in:st=0:d=0.015,afade=t=out:st=0.10:d=0.45,volume=0.45",
+            "-ar", "22050", "-ac", "1", "-c:a", "pcm_s16le", str(boom_path)
+        ])
+    return boom_path
+
+
+def finalize_shot_audio(raw_audio: Path, out_wav: Path, impact: bool = False):
+    if impact:
+        boom_wav = ensure_boom_wav()
+        run([
+            "ffmpeg", "-y", "-i", str(raw_audio), "-i", str(boom_wav),
+            "-filter_complex",
+            "[0:a]apad=pad_dur=0.25[v];[v][1:a]amix=inputs=2:duration=first:normalize=0[a]",
+            "-map", "[a]", "-ar", "22050", "-ac", "1", "-c:a", "pcm_s16le", str(out_wav)
+        ])
+    else:
+        run([
+            "ffmpeg", "-y", "-i", str(raw_audio),
+            "-af", "apad=pad_dur=0.25",
+            "-ar", "22050", "-ac", "1", "-c:a", "pcm_s16le", str(out_wav)
+        ])
+
+
+def synth_tts(
+    text: str,
+    out_wav: Path,
+    model_path: str,
+    speaker: str = "archivist",
+    speaker_id: int | None = None,
+    impact: bool = False,
+):
+    override_wav = Path("audio_overrides") / out_wav.name
+    override_mp3 = Path("audio_overrides") / out_wav.with_suffix(".mp3").name
+    if override_wav.exists() and override_wav.stat().st_size > 1000:
+        finalize_shot_audio(override_wav, out_wav, impact=impact)
+        return
+    if override_mp3.exists() and override_mp3.stat().st_size > 1000:
+        finalize_shot_audio(override_mp3, out_wav, impact=impact)
         return
 
+    raw_wav = out_wav.with_name(f"{out_wav.stem}_raw.wav")
     spoken = normalize_narration(text)
     profile = SPEAKER_PROFILES.get(speaker, SPEAKER_PROFILES["archivist"])
     cmd = [
         "piper",
         "--model", model_path,
-        "--output_file", str(out_wav),
+        "--output_file", str(raw_wav),
         "--length-scale", profile["length_scale"],
         "--noise-scale", profile["noise_scale"],
         "--noise-w", profile["noise_w"],
@@ -82,6 +124,8 @@ def synth_tts(text: str, out_wav: Path, model_path: str, speaker: str = "archivi
     proc.communicate(input=spoken.encode("utf-8"))
     if proc.returncode != 0:
         raise RuntimeError(f"Piper TTS failed for {out_wav}")
+
+    finalize_shot_audio(raw_wav, out_wav, impact=impact)
 
 
 def download_image(url: str, dest: Path, fallback: Path | None = None):
@@ -100,57 +144,73 @@ def download_image(url: str, dest: Path, fallback: Path | None = None):
             raise
 
 
-def render_manim_scene(scene_name: str, duration: float, dest: Path):
+def render_manim_scene(scene_name: str, duration: float, dest: Path, res):
     manim_file = Path("manim_scenes.py")
     if not manim_file.exists():
-        manim_file.write_text('''from manim import *
-class DelawareIceBlockadeMap(Scene):
-    def construct(self):
-        self.camera.background_color = "#0b1320"
-        title = Text("DELAWARE RIVER CROSSING — DEC 25, 1776", font_size=32, color=WHITE).to_edge(UP)
-        river = Line(LEFT*6 + UP*1.5, RIGHT*6 - UP*1.5, color=BLUE_C, stroke_width=14)
-        self.play(Write(title), Create(river), run_time=1.5)
-        n1 = Dot(LEFT*3 + UP*0.5, color=RED); l1 = Text("BLOCKED BY ICE", font_size=20, color=RED).next_to(n1, DOWN)
-        n2 = Dot(ORIGIN, color=GREEN); l2 = Text("WASHINGTON (SUCCESS)", font_size=22, color=GREEN).next_to(n2, UP)
-        n3 = Dot(RIGHT*3 - UP*0.5, color=RED); l3 = Text("BLOCKED BY ICE", font_size=20, color=RED).next_to(n3, DOWN)
-        self.play(FadeIn(n1, l1), FadeIn(n3, l3), run_time=1.5)
-        self.play(FadeIn(n2, l2), run_time=1.5)
-        self.wait(4)
+        raise FileNotFoundError(
+            "manim_scenes.py not found in repository root. Add manim_scenes.py next to build_episode.py."
+        )
 
-class TrentonMarchMap(Scene):
-    def construct(self):
-        self.camera.background_color = "#0d1522"
-        title = Text("9-MILE PREDAWN MARCH TO TRENTON", font_size=32, color=WHITE).to_edge(UP)
-        path = Line(LEFT*4 + DOWN*1, RIGHT*4 + UP*1, color=YELLOW_B, stroke_width=6)
-        start = Text("McConkey's Ferry (3:00 AM)", font_size=20, color=GREY_A).next_to(path.get_start(), DOWN)
-        end = Text("Trenton (8:00 AM)", font_size=22, color=RED_B).next_to(path.get_end(), UP)
-        self.play(Write(title), FadeIn(start), run_time=1.2)
-        self.play(Create(path), run_time=2.5)
-        self.play(FadeIn(end), run_time=1.2)
-        self.wait(4)
-''')
+    w, h = res
+    bar_h = int(h * LETTERBOX_RATIO)
     run(["manim", "-qm", "--format=mp4", str(manim_file), scene_name, "-o", dest.name])
-    rendered = next(Path("media/videos").rglob(dest.name))
+    rendered = next(Path("media/videos").rglob(dest.name), None)
+    if rendered is None:
+        raise FileNotFoundError(f"Rendered Manim clip {dest.name} not found under media/videos.")
+
+    vf = (
+        f"scale={w}:{h}:force_original_aspect_ratio=increase:out_range=tv,crop={w}:{h},"
+        f"fps={FPS},setsar=1,tpad=stop_mode=clone:stop_duration=60,"
+        f"noise=alls=5:allf=t+u,"
+        f"drawbox=x=0:y=0:w={w}:h={bar_h}:color=black@0.98:t=fill,"
+        f"drawbox=x=0:y={h-bar_h}:w={w}:h={bar_h}:color=black@0.98:t=fill,"
+        f"fade=t=in:st=0:d=0.18:color=black,format=yuv420p"
+    )
     run([
-        "ffmpeg", "-y", "-stream_loop", "-1", "-i", str(rendered),
-        "-t", f"{duration:.2f}", "-vf", "scale=1920:1080:force_original_aspect_ratio=increase,crop=1920:1080",
-        "-c:v", "libx264", "-preset", "veryfast", "-pix_fmt", "yuv420p", "-an", str(dest)
+        "ffmpeg", "-y", "-i", str(rendered),
+        "-vf", vf, "-t", f"{duration:.3f}",
+        "-r", str(FPS), "-video_track_timescale", "15360",
+        "-c:v", "libx264", "-preset", "veryfast", "-profile:v", "high", "-level", "4.0",
+        "-an", str(dest)
     ])
 
 
-def build_image_clip(img_path: Path, duration: float, grade_key: str, out_clip: Path, res):
+def build_image_clip(img_path: Path, duration: float, grade_key: str, motion: str, out_clip: Path, res):
     w, h = res
     grade = COLOR_GRADES.get(grade_key, COLOR_GRADES["chiaroscuro_blue"])
-    frames = max(1, int(duration * 30))
+    bar_h = int(h * LETTERBOX_RATIO)
+    frames = max(1, int(round(duration * FPS)))
+
+    if motion == "hard_punch_in":
+        zp = f"z='if(lte(on,10),1.0+0.022*on,min(1.22+0.0004*(on-10),1.28))':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)'"
+        fade = "fade=t=in:st=0:d=0.14:color=white"
+    elif motion == "slow_zoom_out":
+        zp = "z='if(eq(on,1),1.18,max(1.0,zoom-0.0009))':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)'"
+        fade = "fade=t=in:st=0:d=0.18:color=black"
+    elif motion == "slow_pan_left":
+        zp = f"z='1.14':x='(iw-iw/zoom)*(1-min(on/{frames},1))':y='ih/2-(ih/zoom/2)'"
+        fade = "fade=t=in:st=0:d=0.18:color=black"
+    elif motion == "slow_pan_right":
+        zp = f"z='1.14':x='(iw-iw/zoom)*min(on/{frames},1)':y='ih/2-(ih/zoom/2)'"
+        fade = "fade=t=in:st=0:d=0.18:color=black"
+    else:
+        zp = "z='min(zoom+0.0009,1.16)':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)'"
+        fade = "fade=t=in:st=0:d=0.18:color=black"
+
     vf = (
-        f"scale={w*2}:{h*2}:force_original_aspect_ratio=increase,crop={w*2}:{h*2},"
-        f"zoompan=z='min(zoom+0.0008,1.12)':d={frames}:x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':s={w}x{h}:fps=30,"
-        f"{grade},format=yuv420p"
+        f"scale={w*2}:{h*2}:force_original_aspect_ratio=increase:out_range=tv,crop={w*2}:{h*2},"
+        f"zoompan={zp}:d={frames}:s={w}x{h}:fps={FPS},"
+        f"{grade},noise=alls=7:allf=t+u,vignette=PI/5,"
+        f"drawbox=x=0:y=0:w={w}:h={bar_h}:color=black@0.98:t=fill,"
+        f"drawbox=x=0:y={h-bar_h}:w={w}:h={bar_h}:color=black@0.98:t=fill,"
+        f"{fade},setsar=1,format=yuv420p"
     )
     run([
         "ffmpeg", "-y", "-loop", "1", "-i", str(img_path),
-        "-vf", vf, "-t", f"{duration:.2f}",
-        "-c:v", "libx264", "-preset", "veryfast", "-an", str(out_clip)
+        "-vf", vf, "-t", f"{duration:.3f}",
+        "-r", str(FPS), "-video_track_timescale", "15360",
+        "-c:v", "libx264", "-preset", "veryfast", "-profile:v", "high", "-level", "4.0",
+        "-an", str(out_clip)
     ])
 
 
@@ -195,16 +255,27 @@ def main():
 
         speaker = shot.get("speaker", "archivist")
         speaker_id = shot.get("speaker_id")
-        synth_tts(shot["narration"], wav_path, args.piper_model, speaker=speaker, speaker_id=speaker_id)
-        dur = get_duration(wav_path) + 0.25  # tighter banter rhythm
+        motion = shot.get("motion", "slow_zoom_in")
+        impact = (motion == "hard_punch_in") or (shot["source_type"] == "manim")
+
+        synth_tts(
+            shot["narration"],
+            wav_path,
+            args.piper_model,
+            speaker=speaker,
+            speaker_id=speaker_id,
+            impact=impact,
+        )
+        # Duration already includes the 0.25s silence buffer baked into wav_path
+        dur = get_duration(wav_path)
 
         if shot["source_type"] == "manim":
-            render_manim_scene(shot["scene"], dur, clip_path)
+            render_manim_scene(shot["scene"], dur, clip_path, res)
         else:
             img_path = ASSETS_DIR / f"shot_{sid:02d}.jpg"
             fallback_path = first_img if img_path != first_img and first_img.exists() else None
             download_image(shot["url"], img_path, fallback=fallback_path)
-            build_image_clip(img_path, dur, shot.get("grade", "chiaroscuro_blue"), clip_path, res)
+            build_image_clip(img_path, dur, shot.get("grade", "chiaroscuro_blue"), motion, clip_path, res)
 
         clip_list.append(clip_path)
         wav_list.append(wav_path)
@@ -225,12 +296,14 @@ def main():
         run([
             "ffmpeg", "-y", "-i", str(raw_vid), "-i", str(full_vox), "-stream_loop", "-1", "-i", args.music,
             "-filter_complex",
-            "[2:a]volume=-10dB[bg];[bg][1:a]sidechaincompress=threshold=0.05:ratio=6:attack=50:release=400[duck];"
-            "[1:a]volume=0dB[vox];[vox][duck]amix=inputs=2:duration=first:dropout_transition=2[aout]",
+            "[2:a]aresample=22050,volume=-10dB[bg];"
+            "[bg][1:a]sidechaincompress=threshold=0.05:ratio=6:attack=50:release=400[duck];"
+            "[1:a]volume=0dB[vox];"
+            "[vox][duck]amix=inputs=2:duration=first:dropout_transition=2:normalize=0[aout]",
             "-map", "0:v", "-map", "[aout]", "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-shortest", str(final_out)
         ])
     else:
-        run(["ffmpeg", "-y", "-i", str(raw_vid), "-i", str(full_vox), "-c:v", "copy", "-c:a", "aac", "-shortest", str(final_out)])
+        run(["ffmpeg", "-y", "-i", str(raw_vid), "-i", str(full_vox), "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-shortest", str(final_out)])
 
     final_dur = verify_output(final_out)
     print(f"QA PASS: {final_out} rendered successfully ({final_dur:.2f}s)")
