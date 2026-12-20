@@ -1,1 +1,77 @@
+name: Render Episode ($0 Cloud Pipeline)
 
+on:
+  workflow_dispatch:
+    inputs:
+      manifest:
+        description: "Episode manifest JSON"
+        default: "episode_01.json"
+      smoke_test:
+        description: "Run 2-shot smoke test only"
+        type: boolean
+        default: false
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install system deps (FFmpeg, Manim deps, rclone)
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg libcairo2-dev libpango1.0-dev rclone
+
+      - name: Install Python deps (Piper TTS & Manim)
+        run: |
+          pip install --no-cache-dir piper-tts manim
+
+      - name: Download Piper English voice model
+        run: |
+          curl -L -o en_US-lessac-medium.onnx \
+            https://huggingface.co/rhasspy/piper-voices/resolve/main/en/en_US/lessac/medium/en_US-lessac-medium.onnx
+          curl -L -o en_US-lessac-medium.onnx.json \
+            https://huggingface.co/rhasspy/piper-voices/resolve/main/en/en_US/lessac/medium/en_US-lessac-medium.onnx.json
+
+      - name: Configure rclone for Google Drive
+        if: env.RCLONE_CONF != ''
+        env:
+          RCLONE_CONF: ${{ secrets.RCLONE_CONF }}
+        run: |
+          mkdir -p ~/.config/rclone
+          echo "$RCLONE_CONF" | base64 -d > ~/.config/rclone/rclone.conf
+
+      - name: Pull music track from Google Drive
+        if: env.RCLONE_CONF != ''
+        env:
+          RCLONE_CONF: ${{ secrets.RCLONE_CONF }}
+        run: |
+          mkdir -p music
+          rclone copy gdrive:OverlookedReality/Music music/
+
+      - name: Render episode
+        run: |
+          if [ "${{ inputs.smoke_test }}" = "true" ]; then
+            python build_episode.py --manifest "${{ inputs.manifest }}" --smoke-test
+          else
+            python build_episode.py --manifest "${{ inputs.manifest }}"
+          fi
+
+      - name: Push final.mp4 to Google Drive
+        if: env.RCLONE_CONF != ''
+        env:
+          RCLONE_CONF: ${{ secrets.RCLONE_CONF }}
+        run: |
+          rclone copy renders/ gdrive:OverlookedReality/Renders/
+
+      - name: Upload GitHub Artifact backup
+        uses: actions/upload-artifact@v4
+        with:
+          name: episode-render
+          path: renders/*.mp4
