@@ -1,1 +1,104 @@
+{
+  "episode_id": "ep01_washington_gamble",
+  "title": "Washington's Christmas Gamble",
+  "aspect_ratio": "16:9",
+  "resolution": [1920, 1080],
+  "fps": 30,
+  "music_track": "drive://Music/tense_winter_strings.mp3",
+  "audio_mix": {
+    "voice_volume_db": -3,
+    "music_duck_db": -22,
+    "music_swell_db": -10
+  },
+  "shots": [
+    {
+      "id": 1,
+      "source_type": "wikimedia_url",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/9/95/Washington_Crossing_the_Delaware_by_Emanuel_Leutze%2C_MMA-NYC%2C_1851.jpg",
+      "grade": "warm_gold",
+      "motion": "slow_zoom_in",
+      "caption_emphasis": ["painting", "sunrise"],
+      "narration": "You know the painting. Calm water. Bright sunrise. George Washington standing heroically on the bow of a boat."
+    },
+    {
+      "id": 2,
+      "source_type": "wikimedia_url",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/8/86/The_Passage_of_the_Delaware%2C_by_Thomas_Sully.jpg",
+      "grade": "chiaroscuro_night",
+      "motion": "hard_punch_in",
+      "caption_emphasis": ["Forget everything"],
+      "narration": "Forget everything it showed you."
+    },
+    {
+      "id": 3,
+      "source_type": "wikimedia_url",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/9/95/Washington_Crossing_the_Delaware_by_Emanuel_Leutze%2C_MMA-NYC%2C_1851.jpg",
+      "grade": "chiaroscuro_blue",
+      "motion": "slow_pan_left",
+      "caption_emphasis": ["pitch-black", "nor'easter"],
+      "narration": "In reality, it wasn't a sunrise. It was the pitch-black night of Christmas, 1776. A brutal nor'easter was tearing across Pennsylvania—dumping freezing rain, sleet, and howling wind across the Delaware River."
+    },
+    {
+      "id": 4,
+      "source_type": "wikimedia_url",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/1/14/Valley_Forge_March.jpg",
+      "grade": "chiaroscuro_night",
+      "motion": "slow_zoom_in",
+      "caption_emphasis": ["blood-stained rags", "starving"],
+      "narration": "Washington's army was starving, freezing, and six days from dissolving entirely. Hundreds of men had no coats. Some had no boots—only blood-stained rags wrapped around their feet in the snow."
+    },
+    {
+      "id": 5,
+      "source_type": "wikimedia_url",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/4/41/Durham_boat_diagram.jpg",
+      "grade": "chiaroscuro_blue",
+      "motion": "slow_pan_right",
+      "caption_emphasis": ["Durham boats", "60-foot"],
+      "narration": "The painting shows neat rowboats. The truth? They used Durham boats—massive, 60-foot flat-bottomed iron-ore barges. Men didn't sit. They stood shoulder-to-shoulder for hours in freezing slush, dodging jagged ice slabs the size of wagons."
+    },
+    {
+      "id": 6,
+      "source_type": "manim",
+      "scene": "DelawareIceBlockadeMap",
+      "grade": "chiaroscuro_blue",
+      "caption_emphasis": ["BLOCKED", "three hours behind"],
+      "narration": "Two entire divisions never even made it across the river. Ice blocked their crossings. The horses and heavy artillery? Washington refused to leave them behind—so desperate men hauled cannons across ice-slicked decks in total darkness, slipping three hours behind schedule."
+    },
+    {
+      "id": 7,
+      "source_type": "wikimedia_url",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/2/2d/Flintlock_mechanism.jpg",
+      "grade": "chiaroscuro_night",
+      "motion": "slow_zoom_in",
+      "caption_emphasis": ["3:00 AM", "gunpowder"],
+      "narration": "When they finally hit the New Jersey shore at 3:00 AM, the mission should have been called off. Dawn was coming. The element of surprise was dead. And worse—the rain had ruined their gunpowder."
+    },
+    {
+      "id": 8,
+      "source_type": "manim",
+      "scene": "TrentonMarchMap",
+      "grade": "predawn_steel",
+      "caption_emphasis": ["USE THE BAYONET", "Nine miles"],
+      "narration": "So Washington gave the only order left: 'Use the bayonet. I am resolved to take Trenton.' Nine miles through blinding sleet. Two men literally froze to death on the side of the road before the battle even began."
+    },
+    {
+      "id": 9,
+      "source_type": "wikimedia_url",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/6/63/The_Capture_of_the_Hessians_at_Trenton%2C_December_26%2C_1776.jpg",
+      "grade": "predawn_steel",
+      "motion": "slow_zoom_in",
+      "caption_emphasis": ["90 minutes", "five wounded"],
+      "narration": "At 8:00 AM, they slammed into Trenton. In less than 90 minutes, the most feared mercenaries in Europe—the Hessians—were broken. Nine hundred captured. And the American army suffered just five wounded."
+    },
+    {
+      "id": 10,
+      "source_type": "wikimedia_url",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/8/86/The_Passage_of_the_Delaware%2C_by_Thomas_Sully.jpg",
+      "grade": "predawn_steel",
+      "motion": "slow_zoom_out",
+      "caption_emphasis": ["suicide mission"],
+      "narration": "Textbooks call it a turning point. The reality? It was a desperate, frostbitten suicide mission—pulled off by men who refused to stay down."
+    }
+  ]
+}
 
