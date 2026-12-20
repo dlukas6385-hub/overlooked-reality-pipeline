@@ -18,6 +18,11 @@ COLOR_GRADES = {
     "predawn_steel": "eq=contrast=1.20:saturation=0.40:brightness=-0.05,colorbalance=rs=-.04:gs=.02:bs=.10",
 }
 
+SPEAKER_PROFILES = {
+    "archivist": {"length_scale": "0.96", "noise_scale": "0.75", "noise_w": "0.85"},
+    "clerk": {"length_scale": "0.90", "noise_scale": "0.85", "noise_w": "0.95"},
+}
+
 
 def run(cmd):
     print(">>", " ".join(str(c) for c in cmd))
@@ -33,7 +38,6 @@ def get_duration(path: Path) -> float:
 
 
 def normalize_narration(text: str) -> str:
-    """Rewrite years, times, and dates so Piper TTS pronounces them naturally."""
     replacements = [
         (r"\b3:00\s*AM\b", "three in the morning"),
         (r"\b8:00\s*AM\b", "eight a.m."),
@@ -43,7 +47,6 @@ def normalize_narration(text: str) -> str:
     for pattern, repl in replacements:
         text = re.sub(pattern, repl, text, flags=re.IGNORECASE)
 
-    # Convert 4-digit historical years (e.g., 1776 -> 17 76)
     def _speak_year(m):
         y = int(m.group(0))
         if 1000 <= y <= 2099 and y % 100 != 0:
@@ -51,17 +54,31 @@ def normalize_narration(text: str) -> str:
         return m.group(0)
 
     text = re.sub(r"\b(1[0-9]{3}|20[0-9]{2})\b", _speak_year, text)
-    # Soften em-dashes and ellipses into short breath pauses
     text = text.replace("—", ", ")
     return text
 
 
-def synth_tts(text: str, out_wav: Path, model_path: str):
+def synth_tts(text: str, out_wav: Path, model_path: str, speaker: str = "archivist", speaker_id: int | None = None):
+    # Optional pre-recorded/expressive stem override from Google Drive/repo
+    override = Path("audio_overrides") / out_wav.name
+    if override.exists() and override.stat().st_size > 1000:
+        out_wav.write_bytes(override.read_bytes())
+        return
+
     spoken = normalize_narration(text)
-    proc = subprocess.Popen(
-        ["piper", "--model", model_path, "--output_file", str(out_wav)],
-        stdin=subprocess.PIPE
-    )
+    profile = SPEAKER_PROFILES.get(speaker, SPEAKER_PROFILES["archivist"])
+    cmd = [
+        "piper",
+        "--model", model_path,
+        "--output_file", str(out_wav),
+        "--length-scale", profile["length_scale"],
+        "--noise-scale", profile["noise_scale"],
+        "--noise-w", profile["noise_w"],
+    ]
+    if speaker_id is not None:
+        cmd.extend(["--speaker", str(speaker_id)])
+
+    proc = subprocess.Popen(cmd, stdin=subprocess.PIPE)
     proc.communicate(input=spoken.encode("utf-8"))
     if proc.returncode != 0:
         raise RuntimeError(f"Piper TTS failed for {out_wav}")
@@ -176,8 +193,10 @@ def main():
         wav_path = AUDIO_DIR / f"shot_{sid:02d}.wav"
         clip_path = CLIPS_DIR / f"shot_{sid:02d}.mp4"
 
-        synth_tts(shot["narration"], wav_path, args.piper_model)
-        dur = get_duration(wav_path) + 0.4
+        speaker = shot.get("speaker", "archivist")
+        speaker_id = shot.get("speaker_id")
+        synth_tts(shot["narration"], wav_path, args.piper_model, speaker=speaker, speaker_id=speaker_id)
+        dur = get_duration(wav_path) + 0.25  # tighter banter rhythm
 
         if shot["source_type"] == "manim":
             render_manim_scene(shot["scene"], dur, clip_path)
