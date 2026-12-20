@@ -1,8 +1,6 @@
 import argparse
 import json
-import os
 import subprocess
-import sys
 import urllib.request
 from pathlib import Path
 
@@ -19,9 +17,11 @@ COLOR_GRADES = {
     "predawn_steel": "eq=contrast=1.20:saturation=0.40:brightness=-0.05,colorbalance=rs=-.04:gs=.02:bs=.10",
 }
 
+
 def run(cmd):
     print(">>", " ".join(str(c) for c in cmd))
     subprocess.run(cmd, check=True)
+
 
 def get_duration(path: Path) -> float:
     out = subprocess.check_output([
@@ -29,6 +29,7 @@ def get_duration(path: Path) -> float:
         "-of", "default=noprint_wrappers=1:nokey=1", str(path)
     ]).decode().strip()
     return float(out)
+
 
 def synth_tts(text: str, out_wav: Path, model_path: str):
     proc = subprocess.Popen(
@@ -39,17 +40,26 @@ def synth_tts(text: str, out_wav: Path, model_path: str):
     if proc.returncode != 0:
         raise RuntimeError(f"Piper TTS failed for {out_wav}")
 
-def download_image(url: str, dest: Path):
+
+def download_image(url: str, dest: Path, fallback: Path | None = None):
     if dest.exists() and dest.stat().st_size > 1000:
         return
     req = urllib.request.Request(url, headers={"User-Agent": "OverlookedRealityBot/1.0"})
-    with urllib.request.urlopen(req, timeout=30) as resp, open(dest, "wb") as f:
-        f.write(resp.read())
+    try:
+        with urllib.request.urlopen(req, timeout=30) as resp, open(dest, "wb") as f:
+            f.write(resp.read())
+    except Exception as exc:
+        print(f"WARN: failed to fetch {url} ({exc})")
+        if fallback and fallback.exists() and fallback.stat().st_size > 1000:
+            dest.write_bytes(fallback.read_bytes())
+            print(f"WARN: using fallback image {fallback} for {dest}")
+        else:
+            raise
+
 
 def render_manim_scene(scene_name: str, duration: float, dest: Path):
     manim_file = Path("manim_scenes.py")
     if not manim_file.exists():
-        # Auto-generate fallback animated tactical map scene
         manim_file.write_text('''from manim import *
 class DelawareIceBlockadeMap(Scene):
     def construct(self):
@@ -78,12 +88,12 @@ class TrentonMarchMap(Scene):
 ''')
     run(["manim", "-qm", "--format=mp4", str(manim_file), scene_name, "-o", dest.name])
     rendered = next(Path("media/videos").rglob(dest.name))
-    # Pad/trim Manim clip to match exact TTS wav duration
     run([
         "ffmpeg", "-y", "-stream_loop", "-1", "-i", str(rendered),
         "-t", f"{duration:.2f}", "-vf", "scale=1920:1080:force_original_aspect_ratio=increase,crop=1920:1080",
         "-c:v", "libx264", "-preset", "veryfast", "-pix_fmt", "yuv420p", "-an", str(dest)
     ])
+
 
 def build_image_clip(img_path: Path, duration: float, grade_key: str, out_clip: Path, res):
     w, h = res
@@ -99,6 +109,23 @@ def build_image_clip(img_path: Path, duration: float, grade_key: str, out_clip: 
         "-vf", vf, "-t", f"{duration:.2f}",
         "-c:v", "libx264", "-preset", "veryfast", "-an", str(out_clip)
     ])
+
+
+def verify_output(out_path: Path) -> float:
+    probe = subprocess.check_output([
+        "ffprobe", "-v", "error", "-show_streams", "-show_format",
+        "-of", "json", str(out_path)
+    ]).decode()
+    data = json.loads(probe)
+    streams = data.get("streams", [])
+    codec_types = {s.get("codec_type") for s in streams}
+    if "video" not in codec_types or "audio" not in codec_types:
+        raise RuntimeError(f"QA FAIL: missing video/audio stream in {out_path} ({sorted(codec_types)})")
+    duration = float(data.get("format", {}).get("duration", 0.0))
+    if duration <= 0.0:
+        raise RuntimeError(f"QA FAIL: invalid duration {duration}s in {out_path}")
+    return duration
+
 
 def main():
     parser = argparse.ArgumentParser()
@@ -117,25 +144,26 @@ def main():
 
     clip_list = []
     wav_list = []
+    first_img = ASSETS_DIR / "shot_01.jpg"
     for shot in shots:
         sid = shot["id"]
         wav_path = AUDIO_DIR / f"shot_{sid:02d}.wav"
         clip_path = CLIPS_DIR / f"shot_{sid:02d}.mp4"
 
         synth_tts(shot["narration"], wav_path, args.piper_model)
-        dur = get_duration(wav_path) + 0.4  # subtle breath buffer
+        dur = get_duration(wav_path) + 0.4
 
         if shot["source_type"] == "manim":
             render_manim_scene(shot["scene"], dur, clip_path)
         else:
             img_path = ASSETS_DIR / f"shot_{sid:02d}.jpg"
-            download_image(shot["url"], img_path)
+            fallback_path = first_img if img_path != first_img and first_img.exists() else None
+            download_image(shot["url"], img_path, fallback=fallback_path)
             build_image_clip(img_path, dur, shot.get("grade", "chiaroscuro_blue"), clip_path, res)
 
         clip_list.append(clip_path)
         wav_list.append(wav_path)
 
-    # Concat video + voiceover
     v_txt = WORKDIR / "videos.txt"
     v_txt.write_text("\n".join(f"file '{c.resolve()}'" for c in clip_list))
     a_txt = WORKDIR / "audios.txt"
@@ -148,7 +176,6 @@ def main():
 
     final_out = OUT_DIR / ("smoke_test.mp4" if args.smoke_test else "final.mp4")
 
-    # Sidechain ducking: music sits at -22dB under narration, swells during pauses
     if Path(args.music).exists():
         run([
             "ffmpeg", "-y", "-i", str(raw_vid), "-i", str(full_vox), "-stream_loop", "-1", "-i", args.music,
@@ -160,8 +187,9 @@ def main():
     else:
         run(["ffmpeg", "-y", "-i", str(raw_vid), "-i", str(full_vox), "-c:v", "copy", "-c:a", "aac", "-shortest", str(final_out)])
 
-    final_dur = get_duration(final_out)
+    final_dur = verify_output(final_out)
     print(f"QA PASS: {final_out} rendered successfully ({final_dur:.2f}s)")
+
 
 if __name__ == "__main__":
     main()
