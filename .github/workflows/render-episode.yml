@@ -1,18 +1,18 @@
-name: Render Episode ($0 Cloud Pipeline)
+name: Render Episode Maps (Manim Factory)
 
 on:
   workflow_dispatch:
     inputs:
       manifest:
         description: "Episode manifest JSON"
-        default: "episode_01.json"
-      smoke_test:
-        description: "Run 2-shot smoke test only"
-        type: boolean
-        default: false
+        default: "ep01_washingtons_christmas_gamble.json"
+      scene_filter:
+        description: "Optional single Manim scene name (leave blank for all maps)"
+        required: false
+        default: ""
 
 jobs:
-  render:
+  render-maps:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
@@ -23,56 +23,76 @@ jobs:
         with:
           python-version: "3.11"
 
-      - name: Install system deps (FFmpeg, Manim deps, fonts, rclone)
+      - name: Resolve episode ID
+        env:
+          MANIFEST: ${{ inputs.manifest }}
+        run: |
+          EP_ID=$(python -c "import json, os; from pathlib import Path; p=Path(os.environ['MANIFEST']); print(json.loads(p.read_text(encoding='utf-8')).get('episode_id', p.stem))")
+          echo "EP_ID=$EP_ID" >> "$GITHUB_ENV"
+          echo "Episode ID: $EP_ID"
+
+      - name: Install Manim system dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y ffmpeg libcairo2-dev libpango1.0-dev fonts-dejavu-core rclone
+          sudo apt-get install -y ffmpeg libcairo2-dev libpango1.0-dev pkg-config
 
-      - name: Install Python deps (Piper TTS & Manim)
+      - name: Install Manim
         run: |
-          pip install --no-cache-dir piper-tts manim
+          pip install --no-cache-dir manim
 
-      - name: Download default Piper English voice model
-        run: |
-          curl -L -o en_US-lessac-medium.onnx \
-            https://huggingface.co/rhasspy/piper-voices/resolve/main/en/en_US/lessac/medium/en_US-lessac-medium.onnx
-          curl -L -o en_US-lessac-medium.onnx.json \
-            https://huggingface.co/rhasspy/piper-voices/resolve/main/en/en_US/lessac/medium/en_US-lessac-medium.onnx.json
-
-      - name: Configure rclone and pull music, overrides, and models (optional)
+      - name: Render Manim maps from manifest
         env:
-          RCLONE_CONF: ${{ secrets.RCLONE_CONF }}
+          MANIFEST: ${{ inputs.manifest }}
+          SCENE_FILTER: ${{ inputs.scene_filter }}
         run: |
-          if [ -n "$RCLONE_CONF" ]; then
-            mkdir -p ~/.config/rclone music audio_overrides models
-            echo "$RCLONE_CONF" | base64 -d > ~/.config/rclone/rclone.conf
-            rclone copy gdrive:OverlookedReality/Music music/ || true
-            rclone copy gdrive:OverlookedReality/Audio/ep01 audio_overrides/ || true
-            rclone copy gdrive:OverlookedReality/Models models/ || true
-          else
-            echo "RCLONE_CONF not set; skipping Google Drive pull."
-          fi
+          mkdir -p renders/maps
+          python - <<'EOF'
+          import json, os, subprocess
+          from pathlib import Path
 
-      - name: Render episode
-        run: |
-          if [ "${{ inputs.smoke_test }}" = "true" ]; then
-            python build_episode.py --manifest "${{ inputs.manifest }}" --smoke-test
-          else
-            python build_episode.py --manifest "${{ inputs.manifest }}"
-          fi
+          manifest_path = Path(os.environ["MANIFEST"])
+          scene_filter = os.environ.get("SCENE_FILTER", "").strip()
+          manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+          ep_id = manifest.get("episode_id", manifest_path.stem)
+          res = manifest.get("resolution", [1920, 1080])
+          w, h = int(res[0]), int(res[1])
+          fps = int(manifest.get("fps", 30))
 
-      - name: Push final.mp4 to Google Drive (optional)
-        env:
-          RCLONE_CONF: ${{ secrets.RCLONE_CONF }}
-        run: |
-          if [ -n "$RCLONE_CONF" ]; then
-            rclone copy renders/ gdrive:OverlookedReality/Renders/
-          else
-            echo "RCLONE_CONF not set; skipping Google Drive push."
-          fi
+          manim_shots = [s for s in manifest.get("shots", []) if s.get("source_type") == "manim"]
+          if scene_filter:
+              manim_shots = [s for s in manim_shots if s.get("scene") == scene_filter]
+          if not manim_shots:
+              raise SystemExit(f"No matching manim shots found (scene_filter={scene_filter!r}).")
 
-      - name: Upload GitHub Artifact backup
+          for shot in manim_shots:
+              scene = shot["scene"]
+              out_name = shot.get("export_name") or f"{ep_id}_map_{scene}.mp4"
+              raw_name = f"raw_{scene}.mp4"
+              print(f"Rendering {scene} -> {out_name}")
+              subprocess.run(
+                  ["manim", "-qh", "--format=mp4", "manim_scenes.py", scene, "-o", raw_name],
+                  check=True,
+              )
+              rendered = next(Path("media/videos").rglob(raw_name), None)
+              if rendered is None:
+                  raise FileNotFoundError(f"Could not find {raw_name} under media/videos")
+
+              final_path = Path("renders/maps") / out_name
+              vf = f"scale={w}:{h}:force_original_aspect_ratio=increase,crop={w}:{h},fps={fps},setsar=1,format=yuv420p"
+              subprocess.run(
+                  [
+                      "ffmpeg", "-y", "-i", str(rendered),
+                      "-vf", vf,
+                      "-c:v", "libx264", "-preset", "veryfast", "-crf", "18",
+                      "-movflags", "+faststart", "-an", str(final_path),
+                  ],
+                  check=True,
+              )
+              print(f"READY: {final_path}")
+          EOF
+
+      - name: Upload map clips as named Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: episode-render
-          path: renders/*.mp4
+          name: ${{ env.EP_ID }}-maps
+          path: renders/maps/*.mp4
