@@ -1,7 +1,7 @@
 {
   "episode_id": "ep01_washington_gamble",
   "title": "Washington's Christmas Gamble",
-  "guide_persona": "librarian_archivist",
+  "guide_persona": "librarian_duo",
   "aspect_ratio": "16:9",
   "resolution": [1920, 1080],
   "fps": 30,
@@ -14,101 +14,101 @@
   "shots": [
     {
       "id": 1,
-      "speaker": "librarian",
+      "speaker": "clerk",
       "source_type": "wikimedia_url",
       "url": "https://upload.wikimedia.org/wikipedia/commons/9/95/Washington_Crossing_the_Delaware_by_Emanuel_Leutze%2C_MMA-NYC%2C_1851.jpg",
       "grade": "warm_gold",
       "motion": "slow_zoom_in",
       "caption_emphasis": ["painting", "sunrise"],
-      "narration": "Take a look at the painting on the wall. Calm river. Bright sunrise. George Washington standing tall at the bow. Looks neat, doesn't it?"
+      "narration": "Wait, calm river, golden sunrise, Washington standing right at the bow. That's how it happened, right?"
     },
     {
       "id": 2,
-      "speaker": "librarian",
+      "speaker": "archivist",
       "source_type": "wikimedia_url",
       "url": "https://upload.wikimedia.org/wikipedia/commons/9/95/Washington_Crossing_the_Delaware_by_Emanuel_Leutze%2C_MMA-NYC%2C_1851.jpg",
       "grade": "chiaroscuro_night",
       "motion": "hard_punch_in",
       "caption_emphasis": ["nothing like it"],
-      "narration": "Now close the textbook. Because the archive records tell a completely different story."
+      "narration": "Not even close. Pull the original ledger."
     },
     {
       "id": 3,
-      "speaker": "librarian",
+      "speaker": "archivist",
       "source_type": "wikimedia_url",
       "url": "https://upload.wikimedia.org/wikipedia/commons/9/95/Washington_Crossing_the_Delaware_by_Emanuel_Leutze%2C_MMA-NYC%2C_1851.jpg",
       "grade": "chiaroscuro_blue",
       "motion": "slow_pan_left",
       "caption_emphasis": ["pitch-black", "nor'easter"],
-      "narration": "Was it really morning? No. It was the pitch-black night of Christmas, 1776. A violent nor'easter was hammering Pennsylvania with freezing rain, sleet, and howling wind."
+      "narration": "It was the pitch-black night of Christmas, 1776. A brutal nor'easter was tearing across Pennsylvania, freezing rain and sleet everywhere."
     },
     {
       "id": 4,
-      "speaker": "librarian",
+      "speaker": "clerk",
       "source_type": "wikimedia_url",
       "url": "https://upload.wikimedia.org/wikipedia/commons/1/14/Valley_Forge_March.jpg",
       "grade": "chiaroscuro_night",
       "motion": "slow_zoom_in",
       "caption_emphasis": ["blood-stained rags", "six days"],
-      "narration": "And the army itself? Starving, freezing, and just six days from disbanding. Hundreds had no coats. Some had no boots, only blood-stained rags wrapped around their feet in the snow."
+      "narration": "And the troops were actually in shape for that? Six days from collapsing. Half of them had no coats, and some had blood-stained rags tied around their feet."
     },
     {
       "id": 5,
-      "speaker": "librarian",
+      "speaker": "archivist",
       "source_type": "wikimedia_url",
       "url": "https://upload.wikimedia.org/wikipedia/commons/4/41/Durham_boat_diagram.jpg",
       "grade": "chiaroscuro_blue",
       "motion": "slow_pan_right",
       "caption_emphasis": ["Durham boats", "60-foot"],
-      "narration": "Wait—so what about those small rowboats in the painting? They never existed. They crossed on Durham boats: heavy, sixty-foot iron-ore barges. Men stood shoulder to shoulder for hours in freezing slush, pushing past jagged slabs of river ice."
+      "narration": "No rowboats either. Sixty-foot Durham iron barges, packed shoulder to shoulder in freezing slush."
     },
     {
       "id": 6,
-      "speaker": "librarian",
+      "speaker": "clerk",
       "source_type": "manim",
       "scene": "DelawareIceBlockadeMap",
       "grade": "chiaroscuro_blue",
       "caption_emphasis": ["BLOCKED", "three hours behind"],
-      "narration": "Look at the map. Two entire divisions never even made it across—ice locked them out. Washington still refused to leave the horses or cannons behind, so exhausted men hauled artillery over icy decks in the dark, slipping three hours behind schedule."
+      "narration": "Whoa, two whole divisions never even made it across? Ice shut them out. Washington still hauled cannons over icy decks and fell three hours behind."
     },
     {
       "id": 7,
-      "speaker": "librarian",
+      "speaker": "archivist",
       "source_type": "wikimedia_url",
       "url": "https://upload.wikimedia.org/wikipedia/commons/2/2d/Flintlock_mechanism.jpg",
       "grade": "chiaroscuro_night",
       "motion": "slow_zoom_in",
       "caption_emphasis": ["3:00 AM", "gunpowder"],
-      "narration": "By the time they reached New Jersey at 3:00 AM, any sane commander would have turned back. Dawn was closing in. Surprise was gone. Worst of all, the storm had soaked their gunpowder."
+      "narration": "By 3:00 AM on the New Jersey shore, surprise was dead and the rain had ruined their gunpowder."
     },
     {
       "id": 8,
-      "speaker": "librarian",
+      "speaker": "clerk",
       "source_type": "manim",
       "scene": "TrentonMarchMap",
       "grade": "predawn_steel",
       "caption_emphasis": ["USE THE BAYONET", "Nine miles"],
-      "narration": "So what did Washington order? Use the bayonet. I am resolved to take Trenton. Nine miles through blinding sleet. Two men froze to death along the road before a single shot was fired."
+      "narration": "So they called it off? No. Bayonets only. Nine miles in blinding sleet, and two men froze to death before the fight."
     },
     {
       "id": 9,
-      "speaker": "librarian",
+      "speaker": "archivist",
       "source_type": "wikimedia_url",
       "url": "https://upload.wikimedia.org/wikipedia/commons/6/63/The_Capture_of_the_Hessians_at_Trenton%2C_December_26%2C_1776.jpg",
       "grade": "predawn_steel",
       "motion": "slow_zoom_in",
       "caption_emphasis": ["90 minutes", "five wounded"],
-      "narration": "At 8:00 AM they hit Trenton. Ninety minutes later, the dreaded Hessian garrison collapsed. Nine hundred captured. And the Continental Army lost just five wounded."
+      "narration": "At 8:00 AM they hit Trenton. Ninety minutes later, nine hundred Hessians were captured and only five Americans were wounded."
     },
     {
       "id": 10,
-      "speaker": "librarian",
+      "speaker": "clerk",
       "source_type": "wikimedia_url",
       "url": "https://upload.wikimedia.org/wikipedia/commons/9/95/Washington_Crossing_the_Delaware_by_Emanuel_Leutze%2C_MMA-NYC%2C_1851.jpg",
       "grade": "predawn_steel",
       "motion": "slow_zoom_out",
       "caption_emphasis": ["desperate gamble"],
-      "narration": "People call it a tidy turning point. In the archives, it was a frostbitten, desperate gamble—pulled off by soldiers who refused to stay down."
+      "narration": "That wasn't a tidy textbook moment. That was a frostbitten gamble."
     }
   ]
 }
