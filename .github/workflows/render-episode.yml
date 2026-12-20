@@ -23,10 +23,10 @@ jobs:
         with:
           python-version: "3.11"
 
-      - name: Install system deps (FFmpeg, Manim deps, rclone)
+      - name: Install system deps (FFmpeg, Manim deps, fonts, rclone)
         run: |
           sudo apt-get update
-          sudo apt-get install -y ffmpeg libcairo2-dev libpango1.0-dev rclone
+          sudo apt-get install -y ffmpeg libcairo2-dev libpango1.0-dev fonts-dejavu-core rclone
 
       - name: Install Python deps (Piper TTS & Manim)
         run: |
@@ -39,14 +39,15 @@ jobs:
           curl -L -o en_US-lessac-medium.onnx.json \
             https://huggingface.co/rhasspy/piper-voices/resolve/main/en/en_US/lessac/medium/en_US-lessac-medium.onnx.json
 
-      - name: Configure rclone and pull music (optional)
+      - name: Configure rclone and pull music/audio overrides (optional)
         env:
           RCLONE_CONF: ${{ secrets.RCLONE_CONF }}
         run: |
           if [ -n "$RCLONE_CONF" ]; then
-            mkdir -p ~/.config/rclone music
+            mkdir -p ~/.config/rclone music audio_overrides
             echo "$RCLONE_CONF" | base64 -d > ~/.config/rclone/rclone.conf
             rclone copy gdrive:OverlookedReality/Music music/
+            rclone copy gdrive:OverlookedReality/Audio/ep01 audio_overrides/ || true
           else
             echo "RCLONE_CONF not set; skipping Google Drive pull."
           fi
