@@ -23,7 +23,7 @@
     {
       "id": 2,
       "source_type": "wikimedia_url",
-      "url": "https://upload.wikimedia.org/wikipedia/commons/8/86/The_Passage_of_the_Delaware%2C_by_Thomas_Sully.jpg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/9/95/Washington_Crossing_the_Delaware_by_Emanuel_Leutze%2C_MMA-NYC%2C_1851.jpg",
       "grade": "chiaroscuro_night",
       "motion": "hard_punch_in",
       "caption_emphasis": ["Forget everything"],
@@ -93,7 +93,7 @@
     {
       "id": 10,
       "source_type": "wikimedia_url",
-      "url": "https://upload.wikimedia.org/wikipedia/commons/8/86/The_Passage_of_the_Delaware%2C_by_Thomas_Sully.jpg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/9/95/Washington_Crossing_the_Delaware_by_Emanuel_Leutze%2C_MMA-NYC%2C_1851.jpg",
       "grade": "predawn_steel",
       "motion": "slow_zoom_out",
       "caption_emphasis": ["suicide mission"],
@@ -101,4 +101,3 @@
     }
   ]
 }
-
